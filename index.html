@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>羊年春聯靈感產生器｜辦公室寫春聯活動</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Traditional Chinese Calligraphy & Editorial Serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@400;600;700;900&family=Zhi+Mang+Xing&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            xuan: '#F6F1E7',
+            xuanDark: '#EBE3D3',
+            ink: '#1C1917',
+            inkSoft: '#57534E',
+            cinnabar: '#B91C1C',
+            cinnabarDeep: '#8F1111',
+            gold: '#D4AF37',
+            goldLight: '#F3DC92',
+          },
+          fontFamily: {
+            serifTC: ['"Noto Serif TC"', 'BiauKai', 'DFKai-sb', 'serif'],
+            xingkai: ['"Ma Shan Zheng"', 'BiauKai', 'DFKai-sb', 'serif'],
+            kaishu: ['"LXGW WenKai TC"', 'BiauKai', 'DFKai-sb', 'serif'],
+            xingshu: ['"Zhi Mang Xing"', 'BiauKai', 'DFKai-sb', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base Xuan Paper (米白宣紙) background with subtle ink-wash ambiance */
+    body {
+      background-color: #F6F1E7;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(185, 28, 28, 0.045) 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(28, 25, 23, 0.05) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.03) 0%, transparent 70%);
+      color: #1C1917;
+      font-family: 'Noto Serif TC', BiauKai, DFKai-sb, serif;
+      overflow-x: hidden;
+    }
+
+    /* Traditional Crimson Red Spring Couplet Paper (萬年紅灑金春聯紙) */
+    .couplet-paper {
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(247, 224, 146, 0.48) 0 1.4px, transparent 2px),
+        radial-gradient(circle at 76% 14%, rgba(247, 224, 146, 0.38) 0 1.8px, transparent 2.5px),
+        radial-gradient(circle at 34% 68%, rgba(247, 224, 146, 0.42) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 85% 78%, rgba(247, 224, 146, 0.46) 0 1.6px, transparent 2.4px),
+        radial-gradient(circle at 52% 41%, rgba(247, 224, 146, 0.28) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 12% 84%, rgba(247, 224, 146, 0.35) 0 1.5px, transparent 2.2px),
+        radial-gradient(circle at 65% 88%, rgba(247, 224, 146, 0.32) 0 1.1px, transparent 2px),
+        linear-gradient(155deg, #C92020 0%, #B31616 48%, #981010 100%);
+      box-shadow:
+        0 20px 40px -15px rgba(120, 15, 15, 0.42),
+        0 6px 14px -4px rgba(28, 25, 23, 0.2),
+        inset 0 0 28px rgba(70, 5, 5, 0.26);
+    }
+
+    /* Delicate gold inner frame */
+    .couplet-paper::before {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border: 1.5px solid rgba(243, 220, 146, 0.55);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    /* Subtle corner ornaments */
+    .couplet-paper::after {
+      content: '';
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(243, 220, 146, 0.22);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* Pure black calligraphy ink text */
+    .ink-char {
+      color: #120F0E;
+      text-shadow: 0 1px 0 rgba(255, 230, 190, 0.08), 0 2px 6px rgba(0, 0, 0, 0.14);
+      user-select: none;
+      line-height: 1;
+    }
+
+    /* 米字格 (Mi-Zi-Ge) practice grid overlay per character */
+    .mizige-cell {
+      position: relative;
+      border: 1px solid rgba(243, 220, 146, 0.38);
+      background-image:
+        linear-gradient(to right, transparent calc(50% - 0.5px), rgba(243, 220, 146, 0.28) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(243, 220, 146, 0.28) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(45deg, transparent calc(50% - 0.5px), rgba(243, 220, 146, 0.2) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(-45deg, transparent calc(50% - 0.5px), rgba(243, 220, 146, 0.2) 50%, transparent calc(50% + 0.5px));
+    }
+
+    /* Ink reveal animation when drawing a new couplet */
+    @keyframes inkReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.95);
+        filter: blur(2.5px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .animate-ink {
+      animation: inkReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Traditional seal stamp button styling */
+    .seal-btn {
+      background: linear-gradient(145deg, #C81E1E 0%, #991B1B 100%);
+      box-shadow:
+        0 8px 20px -6px rgba(153, 27, 27, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .seal-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow:
+        0 12px 24px -6px rgba(153, 27, 27, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .seal-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Custom subtle scrollbar for modal */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 108, 0.32);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-red-200 selection:text-red-950">
+
+  <!-- Top Header -->
+  <header class="w-full border-b border-stone-300/60 bg-[#F6F1E7]/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Seal Logo -->
+        <div class="w-10 h-10 rounded-lg bg-cinnabar text-[#F9E7A8] flex items-center justify-center font-xingkai text-2xl shadow-sm border border-gold/40 shrink-0 select-none">
+          羊
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-bold tracking-wide text-ink truncate">
+            羊年春聯靈感產生器
+          </h1>
+          <p class="text-xs text-inkSoft hidden sm:block">
+            辦公室寫春聯活動專用・131 句藏羊吉祥與職場趣味語庫
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Quick Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-open-library"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/80 hover:bg-white border border-stone-300/80 text-sm font-medium text-ink shadow-sm transition cursor-pointer"
+          title="瀏覽全部 131 句語庫與收藏"
+        >
+          <span>📜</span>
+          <span class="hidden sm:inline">全部語庫</span>
+          <span id="fav-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-red-100 text-cinnabar text-xs font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+    <!-- Filter & Control Bar -->
+    <section class="bg-white/75 backdrop-blur-sm border border-stone-300/70 rounded-2xl p-4 sm:p-5 shadow-sm mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Character Length Selector -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <span class="text-xs font-semibold tracking-wider text-inkSoft uppercase shrink-0">字數選擇</span>
+          <div class="inline-flex p-1 rounded-xl bg-stone-200/75 w-full sm:w-auto" role="group" aria-label="字數選擇">
+            <button data-len="4" class="len-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+              四字 <span class="len-count text-xs opacity-75 ml-0.5"></span>
+            </button>
+            <button data-len="5" class="len-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+              五字 <span class="len-count text-xs opacity-75 ml-0.5"></span>
+            </button>
+            <button data-len="7" class="len-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+              七字 <span class="len-count text-xs opacity-75 ml-0.5"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Style Filter Selector -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <span class="text-xs font-semibold tracking-wider text-inkSoft uppercase shrink-0">風格篩選</span>
+          <div class="inline-flex p-1 rounded-xl bg-stone-200/75 w-full sm:w-auto" role="group" aria-label="風格篩選">
+            <button data-style="all" class="style-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+              全部
+            </button>
+            <button data-style="traditional" class="style-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+              🏮 傳統吉祥
+            </button>
+            <button data-style="office" class="style-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+              💼 職場趣味
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Random Draw Button -->
+        <div class="flex items-center justify-stretch lg:justify-end">
+          <button
+            id="btn-draw"
+            type="button"
+            class="seal-btn w-full lg:w-auto px-6 py-2.5 rounded-xl text-[#FFF7E0] font-bold text-base tracking-wide inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>🎲</span>
+            <span>隨機抽一句</span>
+            <kbd class="hidden xl:inline-block ml-1 px-1.5 py-0.5 text-[11px] font-sans font-normal rounded bg-black/25 text-goldLight/90">Space</kbd>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Stage: Couplet Paper + Tip Card & Tools -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left / Center Stage: Red Couplet Display -->
+      <div class="lg:col-span-7 xl:col-span-8 flex flex-col items-center">
+        <!-- Calligraphy Helper Toolbar -->
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4 bg-white/70 border border-stone-300/70 rounded-2xl px-3.5 py-2.5 shadow-sm">
+          <!-- Orientation & Font -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Vertical / Horizontal Toggle -->
+            <div class="inline-flex rounded-xl bg-stone-200/80 p-0.5" role="group" aria-label="書寫方向">
+              <button data-dir="vertical" class="dir-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                直書
+              </button>
+              <button data-dir="horizontal" class="dir-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                橫書
+              </button>
+            </div>
+
+            <!-- Font Selector -->
+            <div class="inline-flex rounded-xl bg-stone-200/80 p-0.5" role="group" aria-label="書法字體">
+              <button data-font="xingkai" class="font-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                行楷
+              </button>
+              <button data-font="kaishu" class="font-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                楷書
+              </button>
+              <button data-font="xingshu" class="font-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                行書
+              </button>
+            </div>
+          </div>
+
+          <!-- Utility Buttons -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              id="btn-grid"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition inline-flex items-center gap-1 cursor-pointer"
+              title="切換米字格輔助線"
+            >
+              <span>⊞</span>
+              <span>米字格</span>
+            </button>
+            <button
+              id="btn-focus"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-xs font-semibold text-ink transition inline-flex items-center gap-1 cursor-pointer"
+              title="放大臨摹模式"
+            >
+              <span>⛶</span>
+              <span>臨摹</span>
+            </button>
+            <button
+              id="btn-download"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-xs font-semibold text-ink transition inline-flex items-center gap-1 cursor-pointer"
+              title="下載高清春聯圖卡 PNG"
+            >
+              <span>⬇</span>
+              <span>下載圖卡</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Couplet Paper Stage -->
+        <div class="w-full min-h-[340px] sm:min-h-[460px] rounded-3xl bg-stone-200/45 border border-stone-300/60 p-5 sm:p-8 flex items-center justify-center relative overflow-hidden">
+          <!-- Subtle decorative ink circle -->
+          <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full border border-stone-400/15"></div>
+          <div class="pointer-events-none absolute -bottom-20 -left-16 w-64 h-64 rounded-full border border-cinnabar/10"></div>
+
+          <!-- The Red Spring Couplet Paper -->
+          <div
+            id="couplet-paper"
+            class="couplet-paper rounded-xl transition-all duration-300 flex items-center justify-center z-10"
+            aria-live="polite"
+          >
+            <div id="couplet-chars" class="flex items-center justify-center"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Hidden Sheep Tip Card + Actions -->
+      <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+        <!-- 藏羊小提示 Card -->
+        <article class="bg-white/85 backdrop-blur-sm border border-stone-300/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-cinnabar inline-block"></span>
+              <h2 class="text-base font-bold text-ink tracking-wide">藏羊小提示</h2>
+            </div>
+
+            <!-- Favorite Button -->
+            <button
+              id="btn-fav"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-300/80 bg-white hover:bg-red-50 text-xs font-semibold text-ink transition cursor-pointer"
+              title="收藏這句靈感"
+            >
+              <span id="fav-icon" class="text-sm">🤍</span>
+              <span id="fav-label">收藏靈感</span>
+            </button>
+          </div>
+
+          <!-- Phrase Title & Tags -->
+          <div class="mb-4">
+            <div id="tip-phrase" class="text-2xl font-bold tracking-widest text-ink mb-2.5"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="tip-style-tag" class="px-2.5 py-1 rounded-lg text-xs font-semibold"></span>
+              <span id="tip-type-tag" class="px-2.5 py-1 rounded-lg bg-amber-100/90 text-amber-900 border border-amber-300/60 text-xs font-semibold"></span>
+            </div>
+          </div>
+
+          <!-- Seal-red Highlighted Key Character(s) -->
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-[#FDF8EF] border border-amber-200/80 mb-4">
+            <div class="px-2.5 py-1 rounded-lg bg-cinnabar text-[#FFF3D1] text-xs font-bold tracking-wider shrink-0 shadow-sm">
+              藏羊字
+            </div>
+            <div id="tip-keys" class="text-lg font-bold text-cinnabarDeep tracking-widest"></div>
+          </div>
+
+          <!-- Concise Explanation -->
+          <p id="tip-desc" class="text-sm sm:text-[15px] leading-relaxed text-stone-700"></p>
+        </article>
+
+        <!-- Quick Tips for Brush Writing -->
+        <div class="bg-[#EFE8DA]/80 border border-stone-300/60 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-stone-700 space-y-2">
+          <div class="font-bold text-ink flex items-center gap-1.5">
+            <span>🖌️</span>
+            <span>現場寫春聯小撇步</span>
+          </div>
+          <ul class="space-y-1.5 list-disc list-inside text-stone-600 leading-relaxed">
+            <li>開啟「<strong>米字格</strong>」可幫助新手抓準字體重心與結構比例。</li>
+            <li>點選「<strong>臨摹</strong>」可全螢幕放大，把手機或平板立在硯台旁直接照寫。</li>
+            <li>桌機版隨時按空白鍵 <kbd class="px-1.5 py-0.5 rounded bg-white border border-stone-300 text-[11px]">Space</kbd> 就能再抽下一句！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full border-t border-stone-300/50 py-4 text-center text-xs text-stone-500">
+    羊年春聯靈感產生器・共收錄 131 句藏羊好話・祝大家新年喜氣羊羊、準時打羊！
+  </footer>
+
+  <!-- Fullscreen Focus / Imitation Modal (放大臨摹模式) -->
+  <div
+    id="focus-modal"
+    class="fixed inset-0 z-50 hidden bg-[#171412]/95 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-label="放大臨摹模式"
+  >
+    <!-- Top bar -->
+    <div class="w-full max-w-5xl flex items-center justify-between text-stone-200 gap-2">
+      <div class="flex items-center gap-2 text-sm font-semibold">
+        <span class="text-goldLight">🖌️ 放大臨摹模式</span>
+        <span id="focus-phrase-label" class="text-stone-400 text-xs hidden sm:inline"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="focus-btn-grid"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-stone-100 transition cursor-pointer"
+        >
+          ⊞ 米字格
+        </button>
+        <button
+          id="focus-btn-dir"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-stone-100 transition cursor-pointer"
+        >
+          直／橫切換
+        </button>
+        <button
+          id="focus-btn-next"
+          type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-cinnabar hover:bg-red-700 text-xs font-semibold text-[#FFF7E0] transition cursor-pointer"
+        >
+          🎲 下一句
+        </button>
+        <button
+          id="focus-btn-close"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition cursor-pointer"
+        >
+          ✕ 關閉
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Red Paper -->
+    <div class="flex-1 w-full flex items-center justify-center overflow-auto py-4">
+      <div id="focus-paper" class="couplet-paper rounded-xl flex items-center justify-center">
+        <div id="focus-chars" class="flex items-center justify-center"></div>
+      </div>
+    </div>
+
+    <!-- Bottom tip -->
+    <div id="focus-tip" class="text-xs sm:text-sm text-stone-300 text-center max-w-2xl"></div>
+  </div>
+
+  <!-- Library & Favorites Drawer/Modal (全部語庫 & 收藏靈感) -->
+  <div
+    id="library-modal"
+    class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-label="全部語庫與收藏靈感"
+  >
+    <div class="bg-[#FAF6EE] border border-stone-300 rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-stone-300/70 flex items-center justify-between bg-white/70">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📜</span>
+          <h3 class="text-base sm:text-lg font-bold text-ink">羊年春聯完整語庫（131 句）</h3>
+        </div>
+        <button
+          id="btn-close-library"
+          type="button"
+          class="w-8 h-8 rounded-lg hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold cursor-pointer"
+          aria-label="關閉語庫"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Tabs & Search -->
+      <div class="px-5 py-3.5 border-b border-stone-200 bg-white/50 flex flex-col sm:flex-row gap-3">
+        <div class="inline-flex p-1 rounded-xl bg-stone-200/80 shrink-0">
+          <button data-lib-tab="all" class="lib-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            全部語句 (131)
+          </button>
+          <button data-lib-tab="fav" class="lib-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            ❤️ 我的收藏 (<span id="lib-fav-count">0</span>)
+          </button>
+        </div>
+        <div class="flex-1 flex items-center gap-2">
+          <input
+            id="lib-search"
+            type="text"
+            placeholder="搜尋關鍵字、藏羊字或寓意（例如：打羊、美、祥、加薪）..."
+            class="w-full px-3.5 py-2 rounded-xl bg-white border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-cinnabar/40"
+          />
+        </div>
+      </div>
+
+      <!-- List Container -->
+      <div id="lib-list" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 translate-y-2 bg-stone-900 text-[#FFF7E0] px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2"
+  ></div>
+
+  <script>
+    /**
+     * Complete 131-Phrase Database for Year of the Sheep/Goat Spring Couplets
+     * Structure: { text, len, style: 'traditional' | 'office', type, keys, tip }
+     */
+    const PHRASES = [
+      // ==================== 四字 — 傳統吉祥 (34 phrases) ====================
+      { text: '羊羊得意', len: 4, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '「羊羊」諧音「洋洋」，寓意新的一年樣樣稱心、春風得意。' },
+      { text: '三羊開泰', len: 4, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「三陽開泰」，冬去春來、萬象更新、好運連連。' },
+      { text: '喜氣羊羊', len: 4, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「喜氣洋洋」，整年充滿歡喜與福氣。' },
+      { text: '羊眉吐氣', len: 4, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「揚眉吐氣」，擺脫陰霾、大展身手。' },
+      { text: '神采飛羊', len: 4, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「神采飛揚」，精神飽滿、容光煥發。' },
+      { text: '羊帆啟航', len: 4, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「揚帆啟航」，開啟全新順利的旅程。' },
+      { text: '金羊報喜', len: 4, style: 'traditional', type: '羊本字', keys: '羊', tip: '金羊象徵富貴祥瑞，新歲好消息接踵而來。' },
+      { text: '瑞羊迎春', len: 4, style: 'traditional', type: '羊本字', keys: '羊', tip: '祥瑞之羊迎接新春，福運滿門。' },
+      { text: '羊光燦爛', len: 4, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「陽光燦爛」，前途光明溫暖。' },
+      { text: '羊氣十足', len: 4, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「洋氣十足」，亮眼出眾又有朝氣。' },
+      { text: '羊名立萬', len: 4, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「揚名立萬」，名聲遠播、成就非凡。' },
+      { text: '幸福羊溢', len: 4, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「幸福洋溢」，美好與幸福滿溢而出。' },
+      { text: '喜氣洋洋', len: 4, style: 'traditional', type: '同音字', keys: '洋', tip: '「洋」與「羊」同音，洋溢滿滿的喜悅與好運。' },
+      { text: '得意洋洋', len: 4, style: 'traditional', type: '同音字', keys: '洋', tip: '「洋」與「羊」同音，事事如願、心滿意足。' },
+      { text: '揚眉吐氣', len: 4, style: 'traditional', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，意氣風發、大放異彩。' },
+      { text: '神采飛揚', len: 4, style: 'traditional', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，神清氣爽、活力滿滿。' },
+      { text: '揚帆啟航', len: 4, style: 'traditional', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，乘風破浪邁向新目標。' },
+      { text: '陽光普照', len: 4, style: 'traditional', type: '同音字', keys: '陽', tip: '「陽」與「羊」同音，溫暖順遂、生機盎然。' },
+      { text: '朝陽映春', len: 4, style: 'traditional', type: '同音字', keys: '陽', tip: '「陽」與「羊」同音，如晨光映照新春充滿希望。' },
+      { text: '斗志昂揚', len: 4, style: 'traditional', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，幹勁十足、充滿衝勁。' },
+      { text: '幸福洋溢', len: 4, style: 'traditional', type: '同音字', keys: '洋', tip: '「洋」與「羊」同音，幸福美滿、笑口常開。' },
+      { text: '意氣飛揚', len: 4, style: 'traditional', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，自信灑脫、大展鴻圖。' },
+      { text: '吉祥如意', len: 4, style: 'traditional', type: '羊字部件', keys: '祥', tip: '「祥」＝示＋羊，古人以羊為祥瑞，寓意萬事順心。' },
+      { text: '龍鳳呈祥', len: 4, style: 'traditional', type: '羊字部件', keys: '祥', tip: '「祥」含「羊」部，象徵尊貴吉慶、好事成雙。' },
+      { text: '祥雲瑞氣', len: 4, style: 'traditional', type: '羊字部件', keys: '祥', tip: '「祥」含「羊」部，瑞氣盈門、平安吉祥。' },
+      { text: '祥和安康', len: 4, style: 'traditional', type: '羊字部件', keys: '祥', tip: '「祥」含「羊」部，和氣平順、身心健康。' },
+      { text: '美夢成真', len: 4, style: 'traditional', type: '羊字部件', keys: '美', tip: '「美」＝羊＋大，寓意吉祥豐美、心想事成。' },
+      { text: '十全十美', len: 4, style: 'traditional', type: '羊字部件', keys: '美', tip: '「美」＝羊＋大，事事圓滿無缺。' },
+      { text: '盡善盡美', len: 4, style: 'traditional', type: '羊字部件', keys: '善、美', tip: '「善」與「美」皆藏「羊」字，寓意圓滿良善。' },
+      { text: '善氣迎人', len: 4, style: 'traditional', type: '羊字部件', keys: '善', tip: '「善」含「羊」部，和藹待人、廣結善緣。' },
+      { text: '展翅高翔', len: 4, style: 'traditional', type: '羊字部件', keys: '翔', tip: '「翔」＝羊＋羽，如鳥飛翔般高飛遠舉。' },
+      { text: '樣樣順心', len: 4, style: 'traditional', type: '羊字部件', keys: '樣', tip: '「樣」含「羊」部，無論大小事都順順利利。' },
+      { text: '樣樣得意', len: 4, style: 'traditional', type: '羊字部件', keys: '樣', tip: '「樣」含「羊」部，凡事皆能稱心如意。' },
+      { text: '群策群力', len: 4, style: 'traditional', type: '羊字部件', keys: '群', tip: '「群」＝君＋羊，眾人齊心協力共創佳績。' },
+
+      // ==================== 四字 — 職場趣味 (19 phrases) ====================
+      { text: '準時打羊', len: 4, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「打烊」，準時收工下班的最高境界！' },
+      { text: '羊羊灑灑', len: 4, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「洋洋灑灑」，企劃、報告下筆如有神。' },
+      { text: '薪情飛羊', len: 4, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「心情飛揚」，加薪與好心情雙豐收。' },
+      { text: '荷包羊溢', len: 4, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「洋溢」，荷包飽滿、財運滿滿。' },
+      { text: '獎金羊溢', len: 4, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「洋溢」，獎金豐厚領到手軟。' },
+      { text: '靈感羊溢', len: 4, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「洋溢」，好點子源源不絕湧現。' },
+      { text: '暖羊隊友', len: 4, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「暖陽」，身邊都是溫暖給力的神隊友。' },
+      { text: '懶羊退散', len: 4, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「懶洋洋」，開工提神醒腦必貼神句。' },
+      { text: '領頭金羊', len: 4, style: 'office', type: '羊本字', keys: '羊', tip: '化身職場領頭羊，帶領團隊一路向前衝。' },
+      { text: '完美收工', len: 4, style: 'office', type: '羊字部件', keys: '美', tip: '「美」＝羊＋大，每個任務都能漂亮完美收尾。' },
+      { text: '樣樣過關', len: 4, style: 'office', type: '羊字部件', keys: '樣', tip: '「樣」含「羊」部，提案、審核通通一次過關。' },
+      { text: '樣樣滿分', len: 4, style: 'office', type: '羊字部件', keys: '樣', tip: '「樣」含「羊」部，交出的成果件件高分過關。' },
+      { text: '義氣相挺', len: 4, style: 'office', type: '羊字部件', keys: '義', tip: '「義」＝羊＋我，辦公室互相照應、神隊友力挺。' },
+      { text: '氧氣滿滿', len: 4, style: 'office', type: '羊字部件', keys: '氧', tip: '「氧」＝气＋羊，上班不缺氧、整天元氣滿格。' },
+      { text: '創意保鮮', len: 4, style: 'office', type: '羊字部件', keys: '鮮', tip: '「鮮」＝魚＋羊，靈感與點子永遠保持新鮮感。' },
+      { text: '超群拔萃', len: 4, style: 'office', type: '羊字部件', keys: '群', tip: '「群」含「羊」部，專業能力出眾、脫穎而出。' },
+      { text: '養精蓄銳', len: 4, style: 'office', type: '羊字部件', keys: '養', tip: '「養」＝羊＋食，張弛有度、蓄滿職場戰鬥力。' },
+      { text: '令人稱羨', len: 4, style: 'office', type: '羊字部件', keys: '羨', tip: '「羨」＝羊＋次，表現亮眼到讓旁人稱讚羨慕。' },
+      { text: '善緣廣結', len: 4, style: 'office', type: '羊字部件', keys: '善', tip: '「善」含「羊」部，跨部門合作順暢、處處遇貴人。' },
+
+      // ==================== 五字 — 傳統吉祥 (21 phrases) ====================
+      { text: '羊年行大運', len: 5, style: 'traditional', type: '羊本字', keys: '羊', tip: '羊年氣勢如虹，好運一路相隨。' },
+      { text: '金羊賀新春', len: 5, style: 'traditional', type: '羊本字', keys: '羊', tip: '金羊獻福祝賀新年，富貴吉祥。' },
+      { text: '瑞羊迎百福', len: 5, style: 'traditional', type: '羊本字', keys: '羊', tip: '祥瑞金羊迎來百種福氣。' },
+      { text: '靈羊報吉祥', len: 5, style: 'traditional', type: '羊本字＋部件', keys: '羊、祥', tip: '同時藏有「羊」與「祥」（示＋羊），雙重吉兆報喜。' },
+      { text: '羊年發大財', len: 5, style: 'traditional', type: '羊本字', keys: '羊', tip: '羊年財源滾滾、荷包滿滿。' },
+      { text: '三羊開泰運', len: 5, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「三陽開泰」，開啟一年順遂大運。' },
+      { text: '天天喜羊羊', len: 5, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「喜洋洋」，每天都開懷順心。' },
+      { text: '羊光伴我行', len: 5, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「陽光」，溫暖光明時刻相伴。' },
+      { text: '陽春布德澤', len: 5, style: 'traditional', type: '同音字', keys: '陽', tip: '「陽」與「羊」同音，春暖花開、福澤廣布。' },
+      { text: '朝陽映福門', len: 5, style: 'traditional', type: '同音字', keys: '陽', tip: '「陽」與「羊」同音，旭日東昇照耀家門。' },
+      { text: '處處喜洋洋', len: 5, style: 'traditional', type: '同音字', keys: '洋', tip: '「洋」與「羊」同音，走到哪都充滿歡喜。' },
+      { text: '揚眉展宏圖', len: 5, style: 'traditional', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，自信施展遠大抱負。' },
+      { text: '揚帆逐夢行', len: 5, style: 'traditional', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，勇敢出發實現夢想。' },
+      { text: '祥瑞滿乾坤', len: 5, style: 'traditional', type: '羊字部件', keys: '祥', tip: '「祥」含「羊」部，天地間充滿吉祥瑞氣。' },
+      { text: '吉祥平安年', len: 5, style: 'traditional', type: '羊字部件', keys: '祥', tip: '「祥」含「羊」部，祈願整年平平安安。' },
+      { text: '美好常相伴', len: 5, style: 'traditional', type: '羊字部件', keys: '美', tip: '「美」＝羊＋大，美好人事物常伴左右。' },
+      { text: '善緣結四方', len: 5, style: 'traditional', type: '羊字部件', keys: '善', tip: '「善」含「羊」部，四面八方皆遇貴人好緣。' },
+      { text: '樣樣皆順心', len: 5, style: 'traditional', type: '羊字部件', keys: '樣', tip: '「樣」含「羊」部，每件事都順心如意。' },
+      { text: '展翅任翱翔', len: 5, style: 'traditional', type: '羊字部件', keys: '翔', tip: '「翔」＝羊＋羽，自由飛翔、海闊天空。' },
+      { text: '群力創佳績', len: 5, style: 'traditional', type: '羊字部件', keys: '群', tip: '「群」含「羊」部，團隊攜手締造亮眼表現。' },
+      { text: '平安養福氣', len: 5, style: 'traditional', type: '羊字部件', keys: '養', tip: '「養」＝羊＋食，細水長流涵養滿滿福氣。' },
+
+      // ==================== 五字 — 職場趣味 (16 phrases) ====================
+      { text: '職場領頭羊', len: 5, style: 'office', type: '羊本字', keys: '羊', tip: '專業領航、霸氣又勵志的職場主力。' },
+      { text: '會議早打羊', len: 5, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「打烊」，全辦公室最有共鳴的一句：開會有效率早點結束！' },
+      { text: '靈感不打羊', len: 5, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「不打烊」，腦袋隨時有電、創意不斷線。' },
+      { text: '專案羊羊順', len: 5, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「樣樣順」，手上所有專案一路綠燈。' },
+      { text: '薪情天天揚', len: 5, style: 'office', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，薪水與心情天天往上揚。' },
+      { text: '拒絕懶羊羊', len: 5, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「懶洋洋」，甩開倦怠感、開工電力滿格。' },
+      { text: '暖陽照工位', len: 5, style: 'office', type: '同音字', keys: '陽', tip: '「陽」與「羊」同音，每天坐進位置都有好心情。' },
+      { text: '計畫樣樣成', len: 5, style: 'office', type: '羊字部件', keys: '樣', tip: '「樣」含「羊」部，年度計畫排出來就能順利達標。' },
+      { text: '專案完美過', len: 5, style: 'office', type: '羊字部件', keys: '美', tip: '「美」＝羊＋大，專案無痛結案、完美過關。' },
+      { text: '隊友義氣挺', len: 5, style: 'office', type: '羊字部件', keys: '義', tip: '「義」＝羊＋我，關鍵時刻總有神隊友義氣相挺。' },
+      { text: '辦公室有氧', len: 5, style: 'office', type: '羊字部件', keys: '氧', tip: '「氧」＝气＋羊，上班氛圍輕鬆暢快、活力滿滿。' },
+      { text: '創意日日鮮', len: 5, style: 'office', type: '羊字部件', keys: '鮮', tip: '「鮮」＝魚＋羊，靈感每天都像現撈一樣新鮮。' },
+      { text: '團隊群力贏', len: 5, style: 'office', type: '羊字部件', keys: '群', tip: '「群」含「羊」部，團隊同心協力一起打勝仗。' },
+      { text: '績效展翅翔', len: 5, style: 'office', type: '羊字部件', keys: '翔', tip: '「翔」＝羊＋羽，年度目標輕鬆起飛達標。' },
+      { text: '養足好元氣', len: 5, style: 'office', type: '羊字部件', keys: '養', tip: '「養」＝羊＋食，工作生活平衡、元氣天天滿格。' },
+      { text: '職場人稱羨', len: 5, style: 'office', type: '羊字部件', keys: '羨', tip: '「羨」＝羊＋次，表現亮眼、生活愜意令人稱羨。' },
+
+      // ==================== 七字 — 傳統吉祥 (22 phrases) ====================
+      { text: '羊年大吉萬事興', len: 7, style: 'traditional', type: '羊本字', keys: '羊', tip: '羊年大吉大利，各行各業欣欣向榮。' },
+      { text: '三羊開泰迎新春', len: 7, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「三陽開泰」，以滿滿好運迎接新歲。' },
+      { text: '金羊送福進家門', len: 7, style: 'traditional', type: '羊本字', keys: '羊', tip: '金羊把福氣與財運直接送進門。' },
+      { text: '喜氣羊羊好運來', len: 7, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「喜氣洋洋」，笑口常開迎來好運。' },
+      { text: '羊眉吐氣步步高', len: 7, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「揚眉吐氣」，氣勢如虹節節高升。' },
+      { text: '靈羊獻瑞慶豐年', len: 7, style: 'traditional', type: '羊本字', keys: '羊', tip: '靈羊帶來祥瑞，歡慶豐收好年。' },
+      { text: '羊帆啟航創佳績', len: 7, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「揚帆啟航」，出發就創下好成績。' },
+      { text: '羊羊得意樂逍遙', len: 7, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「洋洋得意」，自在舒心、事事稱意。' },
+      { text: '羊光普照好心情', len: 7, style: 'traditional', type: '羊字諧音', keys: '羊', tip: '諧音「陽光普照」，每天都像晴天般好心情。' },
+      { text: '春風得意喜洋洋', len: 7, style: 'traditional', type: '同音字', keys: '洋', tip: '「洋」與「羊」同音，如沐春風、喜氣洋洋。' },
+      { text: '揚帆破浪展鴻圖', len: 7, style: 'traditional', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，勇往直前開拓新局。' },
+      { text: '陽光滿室福滿堂', len: 7, style: 'traditional', type: '同音字', keys: '陽', tip: '「陽」與「羊」同音，室內溫暖明亮、福氣盈門。' },
+      { text: '神采飛揚步青雲', len: 7, style: 'traditional', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，精神煥發、平步青雲。' },
+      { text: '笑口常開喜洋洋', len: 7, style: 'traditional', type: '同音字', keys: '洋', tip: '「洋」與「羊」同音，常保笑容、福氣自然來。' },
+      { text: '吉祥如意福滿門', len: 7, style: 'traditional', type: '羊字部件', keys: '祥', tip: '「祥」含「羊」部，經典祝福、福滿家門。' },
+      { text: '祥雲瑞氣滿華堂', len: 7, style: 'traditional', type: '羊字部件', keys: '祥', tip: '「祥」含「羊」部，祥雲籠罩、貴氣滿堂。' },
+      { text: '和氣致祥萬事興', len: 7, style: 'traditional', type: '羊字部件', keys: '祥', tip: '「祥」含「羊」部，以和為貴帶來好運興旺。' },
+      { text: '美好前程步步升', len: 7, style: 'traditional', type: '羊字部件', keys: '美', tip: '「美」＝羊＋大，前程似錦、步步高升。' },
+      { text: '盡善盡美迎新歲', len: 7, style: 'traditional', type: '羊字部件', keys: '善、美', tip: '「善」與「美」皆藏「羊」字，圓滿迎接新的一年。' },
+      { text: '樣樣順心萬事成', len: 7, style: 'traditional', type: '羊字部件', keys: '樣', tip: '「樣」含「羊」部，每件事都順遂有成。' },
+      { text: '展翅高翔創輝煌', len: 7, style: 'traditional', type: '羊字部件', keys: '翔', tip: '「翔」＝羊＋羽，高飛遠翔寫下輝煌篇章。' },
+      { text: '群英薈萃展新猷', len: 7, style: 'traditional', type: '羊字部件', keys: '群', tip: '「群」含「羊」部，人才齊聚開創新氣象。' },
+
+      // ==================== 七字 — 職場趣味 (19 phrases) ====================
+      { text: '會議速決早打羊', len: 7, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「打烊」，開會直切重點、絕不拖泥帶水。' },
+      { text: '靈感滿滿不打羊', len: 7, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「不打烊」，創意隨時上線不卡關。' },
+      { text: '下班準時喜羊羊', len: 7, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「喜洋洋」，最樸實無華也最幸福的職場願望。' },
+      { text: '告別加班喜洋洋', len: 7, style: 'office', type: '同音字', keys: '洋', tip: '「洋」與「羊」同音，效率滿分、揮別加班日常。' },
+      { text: '企劃羊羊灑灑過', len: 7, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「洋洋灑灑」，報告提案文思泉湧一次過關。' },
+      { text: '神級隊友暖羊羊', len: 7, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「暖洋洋」，合作默契滿分、氣氛超溫暖。' },
+      { text: '團隊合作領頭羊', len: 7, style: 'office', type: '羊本字', keys: '羊', tip: '攜手共進成為領域中的領頭羊。' },
+      { text: '獎金荷包喜羊溢', len: 7, style: 'office', type: '羊字諧音', keys: '羊', tip: '諧音「洋溢」，荷包滿滿、獎金拿到笑開懷。' },
+      { text: '薪情飛揚步步升', len: 7, style: 'office', type: '同音字', keys: '揚', tip: '「揚」與「羊」同音，待遇與職涯雙雙步步高升。' },
+      { text: '專案一次完美過', len: 7, style: 'office', type: '羊字部件', keys: '美', tip: '「美」＝羊＋大，不用來回修改、一次定案！' },
+      { text: '公事私事樣樣順', len: 7, style: 'office', type: '羊字部件', keys: '樣', tip: '「樣」含「羊」部，工作順心、生活也美滿。' },
+      { text: '職場打拚義氣挺', len: 7, style: 'office', type: '羊字部件', keys: '義', tip: '「義」＝羊＋我，並肩作戰有好夥伴相挺最給力。' },
+      { text: '群策群力神隊友', len: 7, style: 'office', type: '羊字部件', keys: '群', tip: '「群」含「羊」部，集思廣益、戰力加倍。' },
+      { text: '創意點子日日鮮', len: 7, style: 'office', type: '羊字部件', keys: '鮮', tip: '「鮮」＝魚＋羊，靈感天天保鮮、不落俗套。' },
+      { text: '工作有氧好元氣', len: 7, style: 'office', type: '羊字部件', keys: '氧', tip: '「氧」＝气＋羊，辦公環境充滿好空氣與好心情。' },
+      { text: '績效翻倍展翅翔', len: 7, style: 'office', type: '羊字部件', keys: '翔', tip: '「翔」＝羊＋羽，業績與成果雙倍起飛。' },
+      { text: '養精蓄銳創高峰', len: 7, style: 'office', type: '羊字部件', keys: '養', tip: '「養」＝羊＋食，充飽電力再攀職涯新高峰。' },
+      { text: '職場開掛人稱羨', len: 7, style: 'office', type: '羊字部件', keys: '羨', tip: '「羨」＝羊＋次，順手到像開掛一樣讓人佩服。' },
+      { text: '善緣貴人處處逢', len: 7, style: 'office', type: '羊字部件', keys: '善', tip: '「善」含「羊」部，走到哪都遇到好同事與貴人。' },
+    ];
+
+    // Application State
+    const state = {
+      len: 4,                 // 4 | 5 | 7
+      style: 'all',           // 'all' | 'traditional' | 'office'
+      dir: 'horizontal',      // 'vertical' | 'horizontal'
+      font: 'xingkai',        // 'xingkai' | 'kaishu' | 'xingshu'
+      showGrid: false,        // boolean
+      current: null,          // current phrase object
+      pools: {},              // non-repeating shuffle pools keyed by `${len}_${style}`
+      favorites: new Set(),   // saved phrase texts
+      libTab: 'all',          // 'all' | 'fav'
+      libSearch: '',
+    };
+
+    const FONT_MAP = {
+      xingkai: { className: 'font-xingkai', canvasFont: '"Ma Shan Zheng", BiauKai, serif', label: '行楷' },
+      kaishu:  { className: 'font-kaishu',  canvasFont: '"LXGW WenKai TC", BiauKai, serif', label: '楷書' },
+      xingshu: { className: 'font-xingshu', canvasFont: '"Zhi Mang Xing", BiauKai, serif', label: '行書' },
+    };
+
+    // Load favorites safely from localStorage
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem('sheep_couplet_favs_v1');
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            state.favorites = new Set(arr);
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem('sheep_couplet_favs_v1', JSON.stringify([...state.favorites]));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // Show non-blocking toast message
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // Fisher-Yates Shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Get filtered phrases for given len & style
+    function getFilteredPhrases(len, style) {
+      return PHRASES.filter((p) => p.len === len && (style === 'all' || p.style === style));
+    }
+
+    // Draw next non-repeating phrase from shuffle pool
+    function drawRandomPhrase() {
+      const key = `${state.len}_${state.style}`;
+      if (!state.pools[key] || state.pools[key].length === 0) {
+        const list = getFilteredPhrases(state.len, state.style);
+        let shuffled = shuffleArray(list);
+        // Avoid immediate repeat across pool refill
+        if (state.current && shuffled.length > 1 && shuffled[shuffled.length - 1].text === state.current.text) {
+          [shuffled[0], shuffled[shuffled.length - 1]] = [shuffled[shuffled.length - 1], shuffled[0]];
+        }
+        state.pools[key] = shuffled;
+      }
+      const next = state.pools[key].pop();
+      state.current = next;
+      renderAll(true);
+    }
+
+    // Update counts on length buttons
+    function updateCounts() {
+      document.querySelectorAll('.len-btn').forEach((btn) => {
+        const len = Number(btn.dataset.len);
+        const count = getFilteredPhrases(len, state.style).length;
+        btn.querySelector('.len-count').textContent = `(${count})`;
+      });
+    }
+
+    // Update active button visual states
+    function updateControlsUI() {
+      // Length buttons
+      document.querySelectorAll('.len-btn').forEach((btn) => {
+        const active = Number(btn.dataset.len) === state.len;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-cinnabar', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-stone-600', !active);
+      });
+
+      // Style buttons
+      document.querySelectorAll('.style-btn').forEach((btn) => {
+        const active = btn.dataset.style === state.style;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-cinnabar', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-stone-600', !active);
+      });
+
+      // Direction buttons
+      document.querySelectorAll('.dir-btn').forEach((btn) => {
+        const active = btn.dataset.dir === state.dir;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-ink', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-stone-500', !active);
+      });
+
+      // Font buttons
+      document.querySelectorAll('.font-btn').forEach((btn) => {
+        const active = btn.dataset.font === state.font;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-ink', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-stone-500', !active);
+      });
+
+      // Grid toggle button
+      const gridBtn = document.getElementById('btn-grid');
+      if (state.showGrid) {
+        gridBtn.className = 'px-2.5 py-1.5 rounded-xl border border-amber-500 bg-amber-100/90 text-amber-950 text-xs font-semibold transition inline-flex items-center gap-1 cursor-pointer';
+      } else {
+        gridBtn.className = 'px-2.5 py-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-xs font-semibold text-ink transition inline-flex items-center gap-1 cursor-pointer';
+      }
+
+      // Favorites badge
+      const favCount = state.favorites.size;
+      document.getElementById('fav-badge').textContent = favCount;
+      document.getElementById('lib-fav-count').textContent = favCount;
+
+      if (state.current) {
+        const isFav = state.favorites.has(state.current.text);
+        document.getElementById('fav-icon').textContent = isFav ? '❤️' : '🤍';
+        document.getElementById('fav-label').textContent = isFav ? '已收藏' : '收藏靈感';
+      }
+    }
+
+    /**
+     * Render couplet characters inside a target paper container
+     * Supports both Main Stage and Fullscreen Focus Mode cleanly without clipping
+     */
+    function renderCoupletInto(paperEl, charsEl, isFocus = false, animate = false) {
+      if (!state.current) return;
+      const chars = Array.from(state.current.text);
+      const len = chars.length;
+      const isVert = state.dir === 'vertical';
+      const fontClass = FONT_MAP[state.font].className;
+
+      // Dynamic sizing classes for balanced proportions across 4, 5, 7 chars
+      let paperPadding = '';
+      let cellSize = '';
+      let fontSize = '';
+      let gapClass = '';
+
+      if (isVert) {
+        paperPadding = isFocus ? 'px-8 py-9 sm:px-11 sm:py-10' : 'px-7 py-8 sm:px-10 sm:py-9';
+        if (len === 4) {
+          cellSize = isFocus ? 'w-20 h-20 sm:w-24 sm:h-24' : 'w-16 h-16 sm:w-20 sm:h-20';
+          fontSize = isFocus ? 'text-6xl sm:text-7xl' : 'text-5xl sm:text-6xl';
+          gapClass = 'gap-2.5 sm:gap-3.5';
+        } else if (len === 5) {
+          cellSize = isFocus ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-14 h-14 sm:w-[70px] sm:h-[70px]';
+          fontSize = isFocus ? 'text-5xl sm:text-6xl' : 'text-4xl sm:text-[54px]';
+          gapClass = 'gap-2 sm:gap-2.5';
+        } else {
+          cellSize = isFocus ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-12 h-12 sm:w-14 sm:h-14';
+          fontSize = isFocus ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-[44px]';
+          gapClass = 'gap-1.5 sm:gap-2';
+        }
+      } else {
+        paperPadding = isFocus ? 'px-7 py-7 sm:px-11 sm:py-10' : 'px-5 py-7 sm:px-9 sm:py-9';
+        if (len === 4) {
+          cellSize = isFocus ? 'w-16 h-16 sm:w-24 sm:h-24' : 'w-14 h-14 sm:w-20 sm:h-20';
+          fontSize = isFocus ? 'text-5xl sm:text-7xl' : 'text-4xl sm:text-6xl';
+          gapClass = 'gap-2 sm:gap-4';
+        } else if (len === 5) {
+          cellSize = isFocus ? 'w-14 h-14 sm:w-20 sm:h-20' : 'w-12 h-12 sm:w-16 sm:h-16';
+          fontSize = isFocus ? 'text-4xl sm:text-6xl' : 'text-3xl sm:text-5xl';
+          gapClass = 'gap-1.5 sm:gap-3';
+        } else {
+          cellSize = isFocus ? 'w-11 h-11 sm:w-16 sm:h-16' : 'w-9 h-9 sm:w-14 sm:h-14';
+          fontSize = isFocus ? 'text-3xl sm:text-5xl' : 'text-2xl sm:text-[42px]';
+          gapClass = 'gap-1 sm:gap-2';
+        }
+      }
+
+      paperEl.className = `couplet-paper rounded-xl transition-all duration-300 flex items-center justify-center z-10 max-w-full ${paperPadding}`;
+      charsEl.className = `flex items-center justify-center ${isVert ? 'flex-col' : 'flex-row'} ${gapClass}`;
+      charsEl.innerHTML = '';
+
+      chars.forEach((ch, idx) => {
+        const cell = document.createElement('div');
+        cell.className = `flex items-center justify-center shrink-0 ${cellSize} ${state.showGrid ? 'mizige-cell' : ''}`;
+
+        const span = document.createElement('span');
+        span.textContent = ch;
+        span.className = `ink-char ${fontClass} ${fontSize} ${animate ? 'animate-ink' : ''}`;
+        if (animate) {
+          span.style.animationDelay = `${idx * 45}ms`;
+          span.style.opacity = '0';
+        }
+
+        cell.appendChild(span);
+        charsEl.appendChild(cell);
+      });
+    }
+
+    // Render Hidden Sheep Tip Card
+    function renderTipCard() {
+      if (!state.current) return;
+      const p = state.current;
+      document.getElementById('tip-phrase').textContent = p.text;
+      document.getElementById('tip-keys').textContent = p.keys;
+      document.getElementById('tip-desc').textContent = p.tip;
+      document.getElementById('tip-type-tag').textContent = p.type;
+
+      const styleTag = document.getElementById('tip-style-tag');
+      if (p.style === 'traditional') {
+        styleTag.textContent = '🏮 傳統吉祥';
+        styleTag.className = 'px-2.5 py-1 rounded-lg bg-red-100 text-cinnabarDeep border border-red-200 text-xs font-semibold';
+      } else {
+        styleTag.textContent = '💼 職場趣味';
+        styleTag.className = 'px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 border border-sky-200 text-xs font-semibold';
+      }
+
+      // Sync focus mode labels
+      document.getElementById('focus-phrase-label').textContent = `・${p.text}（藏羊字：${p.keys}）`;
+      document.getElementById('focus-tip').textContent = `藏羊小提示：${p.tip}`;
+    }
+
+    function renderAll(animate = false) {
+      updateCounts();
+      updateControlsUI();
+      renderCoupletInto(
+        document.getElementById('couplet-paper'),
+        document.getElementById('couplet-chars'),
+        false,
+        animate
+      );
+      if (!document.getElementById('focus-modal').classList.contains('hidden')) {
+        renderCoupletInto(
+          document.getElementById('focus-paper'),
+          document.getElementById('focus-chars'),
+          true,
+          animate
+        );
+      }
+      renderTipCard();
+    }
+
+    // Render Library Modal List
+    function renderLibraryList() {
+      const container = document.getElementById('lib-list');
+      const query = state.libSearch.trim().toLowerCase();
+
+      // Tab UI
+      document.querySelectorAll('.lib-tab-btn').forEach((btn) => {
+        const active = btn.dataset.libTab === state.libTab;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-cinnabar', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-stone-600', !active);
+      });
+
+      let items = PHRASES;
+      if (state.libTab === 'fav') {
+        items = items.filter((p) => state.favorites.has(p.text));
+      }
+      if (query) {
+        items = items.filter(
+          (p) =>
+            p.text.includes(query) ||
+            p.keys.includes(query) ||
+            p.tip.toLowerCase().includes(query) ||
+            p.type.includes(query)
+        );
+      }
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full py-12 text-center text-stone-500 text-sm">
+            ${state.libTab === 'fav' ? '還沒有收藏任何春聯語句，點選「收藏靈感」即可加入這裡！' : '找不到符合關鍵字的語句，試試其他字詞吧。'}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      items.forEach((p) => {
+        const isFav = state.favorites.has(p.text);
+        const card = document.createElement('div');
+        card.className = 'group bg-white hover:bg-red-50/40 border border-stone-200 hover:border-cinnabar/40 rounded-xl p-3.5 transition cursor-pointer flex flex-col justify-between gap-2';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-lg font-bold text-ink tracking-wider group-hover:text-cinnabar transition">${p.text}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 font-medium">${p.len}字</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded ${p.style === 'traditional' ? 'bg-red-50 text-cinnabar' : 'bg-sky-50 text-sky-800'} font-medium">${p.style === 'traditional' ? '傳統吉祥' : '職場趣味'}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 font-medium">藏羊：${p.keys}</span>
+              </div>
+            </div>
+            <button type="button" class="lib-fav-toggle p-1.5 rounded-lg hover:bg-stone-100 text-sm shrink-0 cursor-pointer" title="收藏/取消收藏">
+              ${isFav ? '❤️' : '🤍'}
+            </button>
+          </div>
+          <p class="text-xs text-stone-600 leading-relaxed line-clamp-2">${p.tip}</p>
+        `;
+
+        // Click card to display immediately on red paper
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.lib-fav-toggle')) return;
+          state.len = p.len;
+          if (state.style !== 'all' && state.style !== p.style) {
+            state.style = 'all';
+          }
+          state.current = p;
+          closeLibraryModal();
+          renderAll(true);
+          showToast(`已切換至「${p.text}」`);
+        });
+
+        // Toggle favorite inside library
+        card.querySelector('.lib-fav-toggle').addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(p.text);
+          renderLibraryList();
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function toggleFavorite(phraseText) {
+      if (state.favorites.has(phraseText)) {
+        state.favorites.delete(phraseText);
+        showToast(`已取消收藏「${phraseText}」`);
+      } else {
+        state.favorites.add(phraseText);
+        showToast(`已收藏「${phraseText}」`);
+      }
+      saveFavorites();
+      updateControlsUI();
+    }
+
+    // Export current red-paper black-text couplet to PNG via HTML5 Canvas
+    async function exportCoupletPNG() {
+      if (!state.current) return;
+      try {
+        await document.fonts.ready;
+        const chars = Array.from(state.current.text);
+        const len = chars.length;
+        const isVert = state.dir === 'vertical';
+
+        const cellSize = 150;
+        const gap = 22;
+        const padX = isVert ? 86 : 76;
+        const padY = isVert ? 86 : 76;
+
+        const width = isVert
+          ? cellSize + padX * 2
+          : len * cellSize + (len - 1) * gap + padX * 2;
+        const height = isVert
+          ? len * cellSize + (len - 1) * gap + padY * 2
+          : cellSize + padY * 2;
+
+        const canvas = document.createElement('canvas');
+        const scale = 2; // High-DPI export
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // 1. Crimson red gradient background
+        const grad = ctx.createLinearGradient(0, 0, width, height);
+        grad.addColorStop(0, '#C92020');
+        grad.addColorStop(0.5, '#B31616');
+        grad.addColorStop(1, '#981010');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Subtle gold leaf flecks (灑金)
+        for (let i = 0; i < 65; i++) {
+          const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * width;
+          const y = (Math.sin(i * 78.233) * 43758.5453 % 1 + 1) % 1 * height;
+          const r = 1.2 + (i % 4) * 0.7;
+          ctx.fillStyle = `rgba(247, 224, 146, ${0.22 + (i % 5) * 0.08})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3. Double delicate gold inner border
+        ctx.strokeStyle = 'rgba(243, 220, 146, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(18, 18, width - 36, height - 36);
+        ctx.strokeStyle = 'rgba(243, 220, 146, 0.25)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(26, 26, width - 52, height - 52);
+
+        // 4. Characters + optional 米字格
+        const fontSpec = `112px ${FONT_MAP[state.font].canvasFont}`;
+        ctx.font = fontSpec;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        chars.forEach((ch, idx) => {
+          const cx = isVert ? width / 2 : padX + idx * (cellSize + gap) + cellSize / 2;
+          const cy = isVert ? padY + idx * (cellSize + gap) + cellSize / 2 : height / 2;
+
+          if (state.showGrid) {
+            const x0 = cx - cellSize / 2;
+            const y0 = cy - cellSize / 2;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(243, 220, 146, 0.36)';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(x0, y0, cellSize, cellSize);
+            ctx.beginPath();
+            ctx.moveTo(cx, y0); ctx.lineTo(cx, y0 + cellSize);
+            ctx.moveTo(x0, cy); ctx.lineTo(x0 + cellSize, cy);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(243, 220, 146, 0.22)';
+            ctx.beginPath();
+            ctx.moveTo(x0, y0); ctx.lineTo(x0 + cellSize, y0 + cellSize);
+            ctx.moveTo(x0 + cellSize, y0); ctx.lineTo(x0, y0 + cellSize);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.fillStyle = '#120F0E';
+          ctx.fillText(ch, cx, cy + 4);
+        });
+
+        const link = document.createElement('a');
+        link.download = `羊年春聯_${state.current.text}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast(`已下載「${state.current.text}」春聯圖卡！`);
+      } catch (err) {
+        showToast('下載圖卡時發生錯誤，請稍後再試。');
+      }
+    }
+
+    // Modal Controls
+    function openFocusModal() {
+      document.getElementById('focus-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderCoupletInto(
+        document.getElementById('focus-paper'),
+        document.getElementById('focus-chars'),
+        true,
+        false
+      );
+    }
+
+    function closeFocusModal() {
+      document.getElementById('focus-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function openLibraryModal() {
+      document.getElementById('library-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderLibraryList();
+    }
+
+    function closeLibraryModal() {
+      document.getElementById('library-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // Bind Events
+    function bindEvents() {
+      // Length buttons
+      document.querySelectorAll('.len-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const newLen = Number(btn.dataset.len);
+          if (state.len !== newLen) {
+            state.len = newLen;
+            // Smart default orientation: Horizontal for 4-char, Vertical for 5 & 7
+            state.dir = newLen === 4 ? 'horizontal' : 'vertical';
+            drawRandomPhrase();
+          }
+        });
+      });
+
+      // Style buttons
+      document.querySelectorAll('.style-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const newStyle = btn.dataset.style;
+          if (state.style !== newStyle) {
+            state.style = newStyle;
+            drawRandomPhrase();
+          }
+        });
+      });
+
+      // Draw button
+      document.getElementById('btn-draw').addEventListener('click', drawRandomPhrase);
+
+      // Direction buttons
+      document.querySelectorAll('.dir-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.dir = btn.dataset.dir;
+          renderAll(false);
+        });
+      });
+
+      // Font buttons
+      document.querySelectorAll('.font-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.font = btn.dataset.font;
+          renderAll(false);
+        });
+      });
+
+      // Grid toggle
+      document.getElementById('btn-grid').addEventListener('click', () => {
+        state.showGrid = !state.showGrid;
+        renderAll(false);
+      });
+
+      // Focus Mode
+      document.getElementById('btn-focus').addEventListener('click', openFocusModal);
+      document.getElementById('focus-btn-close').addEventListener('click', closeFocusModal);
+      document.getElementById('focus-btn-next').addEventListener('click', drawRandomPhrase);
+      document.getElementById('focus-btn-grid').addEventListener('click', () => {
+        state.showGrid = !state.showGrid;
+        renderAll(false);
+      });
+      document.getElementById('focus-btn-dir').addEventListener('click', () => {
+        state.dir = state.dir === 'vertical' ? 'horizontal' : 'vertical';
+        renderAll(false);
+      });
+
+      // Download PNG
+      document.getElementById('btn-download').addEventListener('click', exportCoupletPNG);
+
+      // Favorite current phrase
+      document.getElementById('btn-fav').addEventListener('click', () => {
+        if (state.current) toggleFavorite(state.current.text);
+      });
+
+      // Library Modal
+      document.getElementById('btn-open-library').addEventListener('click', openLibraryModal);
+      document.getElementById('btn-close-library').addEventListener('click', closeLibraryModal);
+      document.getElementById('library-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'library-modal') closeLibraryModal();
+      });
+
+      document.querySelectorAll('.lib-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.libTab = btn.dataset.libTab;
+          renderLibraryList();
+        });
+      });
+
+      document.getElementById('lib-search').addEventListener('input', (e) => {
+        state.libSearch = e.target.value;
+        renderLibraryList();
+      });
+
+      // Keyboard shortcuts: Space to draw, Escape to close modals
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if (e.key === 'Escape') {
+          closeFocusModal();
+          closeLibraryModal();
+          return;
+        }
+        if (e.code === 'Space' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
+          const libOpen = !document.getElementById('library-modal').classList.contains('hidden');
+          if (!libOpen) {
+            e.preventDefault();
+            drawRandomPhrase();
+          }
+        }
+      });
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFavorites();
+      bindEvents();
+      drawRandomPhrase();
+    });
+  </script>
+</body>
+</html>
